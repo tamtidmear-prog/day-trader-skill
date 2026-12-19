@@ -14,6 +14,9 @@ ABOUT = ("11 Claude skills for day trading: scan thousands of charts, track brea
 # skills on the way to an order carry the safety block
 ORDER_PATH = ["trader-scanner", "trader-entry", "trader-exit", "trader-timemachine", "trader-budget",
               "trader-pelosi", "trader-risk", "trader-broker", "trader-alerts"]
+# the Nexus fork: skills added next to the 11 upstream ones, and non-skill root entries it adds
+FORK = ["gold-timemachine"]
+FORK_EXTRA = [".genesis", "specs", ".gitignore"]
 V1_ONLY = ["trader-copycat", "trader-screener", "trader-tax", "trader-rebalance"]
 
 
@@ -36,11 +39,14 @@ class Repo(unittest.TestCase):
     def test_eleven_skill_folders_at_the_root(self):
         found = sorted(d for d in os.listdir(ROOT)
                        if os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
-        self.assertEqual(found, sorted(SKILLS))
+        for s in SKILLS:
+            self.assertIn(s, found)          # the 11 upstream skills are all present
+        self.assertEqual(found, sorted(SKILLS + FORK))
 
     def test_root_matches_the_reel(self):
-        root = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git"))
-        self.assertEqual(root, sorted([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS))
+        root = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git") and d != "__pycache__")
+        want = [".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS + FORK + FORK_EXTRA
+        self.assertEqual(root, sorted(x for x in want if not x.startswith(".git")))
 
     def test_frontmatter_name_and_description(self):
         for s in SKILLS:

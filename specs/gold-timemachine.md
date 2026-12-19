@@ -1,4 +1,4 @@
-# Gold Time Machine — spec (slice 1 of the gold/forex SMC fork)
+# Gold Time Machine - spec (slice 1 of the gold/forex SMC fork)
 
 **What's missing:** `trader-timemachine` only knows US stocks (Yahoo 5-minute bars,
 9:30–16:00 New York sessions, 78 bars a day). Master J trades XAUUSD (SMC, M1+M15,
@@ -9,7 +9,7 @@ TP before SL?"*
 **Rule for the whole fork:** add, don't rewrite. The 11 original skills stay as they are
 (upstream lineage). New skills live next to them.
 
-## Slice 1 — `gold-timemachine/`
+## Slice 1 - `gold-timemachine/`
 
 New skill folder: `gold-timemachine/SKILL.md` + `gold-timemachine/goldtm.py`
 (Python 3.8+, standard library only, like the rest of the repo).
@@ -45,7 +45,7 @@ Changing any bar after `--at` must not change any output number (there is a test
 
 ### The pool (Monte Carlo)
 - Use bars in `[at − lookback days, at)`. Turn each bar into 4 ratios to the previous bar's
-  close: o/pc, h/pc, l/pc, c/pc — **only if** the previous bar is exactly one timeframe earlier
+  close: o/pc, h/pc, l/pc, c/pc - **only if** the previous bar is exactly one timeframe earlier
   (gaps, the daily break and weekends are not stitched together).
 - Bucket by UTC minute-of-day. A replay step at time-of-day *m* draws uniformly from buckets
   *m ± window bars*.
@@ -73,12 +73,12 @@ still open, plus the list of the last 10 with date and R.
 - `--json` prints the machine-readable document; `--write` saves it (default `trader/gold-timemachine.json`).
 
 ### Out of scope for slice 1
-SMC setup detection (BOS/CHoCH/OB) — slice 2 (scanner). Lot size — slice 3. Any order
-sending — never (MT5 is read-only for us). Forex pairs other than gold work if the CSV has
+SMC setup detection (BOS/CHoCH/OB) - slice 2 (scanner). Lot size - slice 3. Any order
+sending - never (MT5 is read-only for us). Forex pairs other than gold work if the CSV has
 the same columns, but are not verified in this slice.
 
 ## Acceptance (Gate B evidence)
-1. `python3 -m unittest discover -s tests` — the original 315 tests still run (1 known
+1. `python3 -m unittest discover -s tests` - the original 315 tests still run (1 known
    date-rot failure in `test_entry` predates the fork) **plus** new `tests/test_goldtm.py`:
    - synthetic path → exact known TP/SL/open outcome (buy and sell, spread applied on sell)
    - tie bar → SL, ambiguous counter = 1
