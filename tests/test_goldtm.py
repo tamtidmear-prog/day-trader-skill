@@ -110,6 +110,36 @@ class WalkOutcomes(unittest.TestCase):
         self.assertEqual((t, rr, risk), (95.0, 5, 1.0))
 
 
+class McStartsOnBid(unittest.TestCase):
+    FLAT = [(1.0, 1.0, 1.0, 1.0)]
+
+    def mc(self, side, entry, stop, target, rr, spread):
+        n = g.DAY // TF
+        has = [True] * n
+        draws = [self.FLAT] * n
+        return g.monte_carlo(has, draws, TF, side, entry, stop, target, rr, spread,
+                             BASE, 3600, 50, 1)
+
+    def test_buy_replay_starts_at_bid_so_wide_spread_hits_sl(self):
+        # ask 100, spread 1 -> bid 99 <= stop 99.5: SL on the first bar (old code: stayed open)
+        r = self.mc("buy", 100.0, 99.5, 102.5, 5.0, 1.0)
+        self.assertEqual((r["p_stop"], r["p_target"], r["p_open"]), (1.0, 0.0, 0.0))
+
+    def test_buy_open_marks_from_bid_start(self):
+        # bid 99, flat, stop 98: open; exit bid 99 vs ask entry 100, risk 2 -> -0.5R (old code: 0.0)
+        r = self.mc("buy", 100.0, 98.0, 104.0, 2.0, 1.0)
+        self.assertEqual(r["p_open"], 1.0)
+        self.assertAlmostEqual(r["avg_R"], -0.5)
+
+    def test_sell_still_starts_at_bid(self):
+        # sell fills at bid 100; flat bid, ask 101 >= stop 100.5 -> SL
+        r = self.mc("sell", 100.0, 100.5, 97.5, 5.0, 1.0)
+        self.assertEqual(r["p_stop"], 1.0)
+        r = self.mc("sell", 100.0, 102.0, 96.0, 2.0, 1.0)
+        self.assertEqual(r["p_open"], 1.0)
+        self.assertAlmostEqual(r["avg_R"], -0.5)   # (100 - (100+1)) / 2
+
+
 class Pool(unittest.TestCase):
     def test_gap_bars_not_used_as_ratios(self):
         # 3 consecutive bars, a gap, then 2 consecutive bars

@@ -245,7 +245,7 @@ def monte_carlo(has, draws, tf, side, entry, stop, target, rr, spread, at, horiz
     n_tp = n_sl = n_open = n_amb = 0
     rs = []
     for _ in range(replays):
-        pc = entry
+        pc = entry - spread if side == "buy" else entry   # bars are BID; a buy fills at the ask
         out = None
         for s in plan:
             if s is None:
