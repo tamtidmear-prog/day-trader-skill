@@ -18,7 +18,7 @@
   "survey": {
     "ts": "2026-12-19T08:20:55+07:00",
     "entry_point": "11 independent skill folders trader-*/ each with SKILL.md + one stdlib Python CLI; trader/ folder is the shared hand-off state",
-    "runtime_baseline": "python3 -m unittest discover -s tests -> Ran 315 tests, FAILED (failures=1): test_entry.Network.test_still_busy_is_one_plain_error (fixture date 2026-10-19 now older than Yahoo's 60-day 5m window — date rot, not a code bug)",
+    "runtime_baseline": "python3 -m unittest discover -s tests -> Ran 315 tests, FAILED (failures=1): test_entry.Network.test_still_busy_is_one_plain_error (fixture date 2026-10-19 now older than Yahoo's 60-day 5m window - date rot, not a code bug)",
     "seams_present": [
       "per-skill CLI",
       "trader/*.json hand-off files",
@@ -33,13 +33,28 @@
     "size": "M",
     "tier": "T2"
   },
-  "passes": [],
+  "passes": [
+    {
+      "n": 1,
+      "seam": "new skill gold-timemachine: MT5 CSV data source + 24h market slots + bid/ask spread model (11 upstream skills untouched)",
+      "ts": "2026-12-19T08:32:08+07:00",
+      "behavior_verify": {
+        "before": "315 tests, 1 failure (date-rot test_entry); no gold support",
+        "after": "339 tests, 1 failure (same date-rot); goldtm real XAUUSDc M5 run prints MC + history; history buy 85d 12TP/73SL avgR -0.1529, sell 85d 19TP/66SL avgR +0.3412 match independent replicator byte-for-byte on counts and last 10 days"
+      },
+      "evidence": [
+        "tests/test_goldtm.py",
+        "scratchpad replicator/rep.py (Nexus session 209372a3)",
+        "commits 22fd5d5 1277931 3e61c15 598674d 1245960"
+      ]
+    }
+  ],
   "gate_a": {
     "status": "pass",
     "ts": "2026-12-19T08:20:55+07:00",
     "slice": "gold-timemachine: MC + history odds for an XAUUSD plan from MT5 bar CSV",
     "confirmed_by": "master-j (AskUserQuestion 2026-12-19: direction=gold+forex SMC, first slice=Time Machine gold)",
-    "scan_receipt": "fable-scan 'time machine monte carlo XAUUSD' total 0 (2026-12-19) — Backtest Trainer v2 (Nexus tools/backtest) is the related prior work, replay not Monte Carlo",
+    "scan_receipt": "fable-scan 'time machine monte carlo XAUUSD' total 0 (2026-12-19) - Backtest Trainer v2 (Nexus tools/backtest) is the related prior work, replay not Monte Carlo",
     "standalone_mode": "stdlib Python reading a local CSV; no network, no API key",
     "verify_plan": "tests/test_goldtm.py + real XAUUSDc M5 run + independent replicator recomputes history counts from CSV"
   },
