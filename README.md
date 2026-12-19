@@ -214,3 +214,10 @@ tests/              unittest suite + offline fixtures
 ```
 
 MIT. Made by [Jake Schincariol](https://opusjake.ai).
+
+## Fork: gold / forex (Nexus)
+
+Added next to the original skills, which are unchanged. `gold-timemachine/` replays a
+gold (XAUUSD) plan against MT5 bar exports (bid data + spread, ~23-hour market, no look-ahead)
+and prints the odds of TP before SL, with a history check. See `gold-timemachine/SKILL.md`
+and `specs/gold-timemachine.md`. It is a replay, not a prediction.
