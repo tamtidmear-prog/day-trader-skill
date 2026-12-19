@@ -1,0 +1,48 @@
+{
+  "genesis": "0.1",
+  "mode": "renovation",
+  "project": "day-trader-skill (fork: gold/forex SMC)",
+  "lifecycle": "brownfield",
+  "shape": {
+    "primary": "data-ai",
+    "secondary": [
+      "cli"
+    ],
+    "domain_packs": [
+      "trading-xauusd"
+    ]
+  },
+  "size": "M",
+  "tier": "T2",
+  "spec": "specs/gold-timemachine.md",
+  "survey": {
+    "ts": "2026-12-19T08:20:55+07:00",
+    "entry_point": "11 independent skill folders trader-*/ each with SKILL.md + one stdlib Python CLI; trader/ folder is the shared hand-off state",
+    "runtime_baseline": "python3 -m unittest discover -s tests -> Ran 315 tests, FAILED (failures=1): test_entry.Network.test_still_busy_is_one_plain_error (fixture date 2026-10-19 now older than Yahoo's 60-day 5m window — date rot, not a code bug)",
+    "seams_present": [
+      "per-skill CLI",
+      "trader/*.json hand-off files",
+      "offline fixture mode (--offline)",
+      "unit tests per skill"
+    ],
+    "seams_missing": [
+      "data-source adapter (all data paths are Yahoo/SEC/Nasdaq hard-wired)",
+      "24h market session model (everything assumes NYSE 9:30-16:00)",
+      "bid/ask spread model for CFD data"
+    ],
+    "size": "M",
+    "tier": "T2"
+  },
+  "passes": [],
+  "gate_a": {
+    "status": "pass",
+    "ts": "2026-12-19T08:20:55+07:00",
+    "slice": "gold-timemachine: MC + history odds for an XAUUSD plan from MT5 bar CSV",
+    "confirmed_by": "master-j (AskUserQuestion 2026-12-19: direction=gold+forex SMC, first slice=Time Machine gold)",
+    "scan_receipt": "fable-scan 'time machine monte carlo XAUUSD' total 0 (2026-12-19) — Backtest Trainer v2 (Nexus tools/backtest) is the related prior work, replay not Monte Carlo",
+    "standalone_mode": "stdlib Python reading a local CSV; no network, no API key",
+    "verify_plan": "tests/test_goldtm.py + real XAUUSDc M5 run + independent replicator recomputes history counts from CSV"
+  },
+  "created_by": "nexus",
+  "fable_gate_id": "261219-082129-fork-day-trader-skill-go"
+}
