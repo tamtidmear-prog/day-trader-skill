@@ -257,6 +257,21 @@ class EndToEnd(Fixture):
         self.assertEqual(h["days"], 5)               # days 0..4 (day 5 is `at` itself and excluded)
         self.assertEqual((h["target_first"], h["stop_first"], h["open"]), (5, 0, 0))
 
+    def test_history_excludes_windows_that_run_past_at(self):
+        rows = []
+        for d in range(0, 6):
+            for k in range(288):
+                p = 2000.0 + (10 if (12 * 12 + 1) <= k <= (12 * 12 + 3) else 0)
+                rows.append((BASE + d * 86400 + k * TF, p, p + 0.05, p - 0.05, p, 0))
+        write_csv(self.path, rows)
+        rc, out, _ = cli(self.args(entry=2000.0, stop=1999.0, spread=0, horizon="48h"))
+        self.assertEqual(rc, 0)
+        h = json.loads(out)["history"]
+        # entries at 12:00 of days 0..4; 48h windows end <= at only for days 0..3
+        self.assertEqual(h["days"], 4)
+        self.assertEqual(h["excluded_incomplete"], 1)
+        self.assertEqual((h["target_first"], h["stop_first"], h["open"]), (4, 0, 0))
+
     def test_write_flag(self):
         write_csv(self.path, synth_rows(days=8))
         out = os.path.join(self.tmp.name, "sub", "o.json")

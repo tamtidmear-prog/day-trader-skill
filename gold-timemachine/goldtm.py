@@ -294,10 +294,13 @@ def history(bars, tf, at, lookback_days, horizon, side, entry, stop, target, spr
     times = [b[0] for b in bars]
     import bisect
     results = []
-    n_tp = n_sl = n_open = n_amb = 0
+    n_tp = n_sl = n_open = n_amb = excluded = 0
     for i, b in enumerate(bars):
         close_t = b[0] + tf
         if close_t % DAY != tod or close_t <= lo or close_t >= at:
+            continue
+        if close_t + horizon > at:      # window runs past `at`: would be a truncated walk, not a real "open"
+            excluded += 1
             continue
         e = b[4] + spread if side == "buy" else b[4]
         if side == "buy":
@@ -321,7 +324,7 @@ def history(bars, tf, at, lookback_days, horizon, side, entry, stop, target, spr
                         "outcome": out, "R": round(r, 4)})
     nd = len(results)
     return {
-        "days": nd, "target_first": n_tp, "stop_first": n_sl, "open": n_open, "ambiguous": n_amb,
+        "days": nd, "excluded_incomplete": excluded, "target_first": n_tp, "stop_first": n_sl, "open": n_open, "ambiguous": n_amb,
         "avg_R": (sum(x["R"] for x in results) / nd) if nd else None,
         "last10": results[-10:],
     }
@@ -439,6 +442,8 @@ def render(doc, tzname):
                                                   for x in h["last10"]))
     else:
         L.append("  ไม่มีวันที่มีแท่งปิดตรงเวลานี้ในช่วง lookback")
+    if h["excluded_incomplete"]:
+        L.append("  ตัดออก %d วัน เพราะช่วง horizon ยาวเกินเวลาเข้า (ข้อมูลไม่ครบ)" % h["excluded_incomplete"])
     L.append("")
     L.append("สรุป: " + doc["verdict"])
     L.append("คำเตือน: " + doc["warning"])
